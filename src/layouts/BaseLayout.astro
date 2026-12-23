@@ -7,6 +7,7 @@ import "../styles/global.css";
 import { absoluteUrl, withBase } from "../utils/paths";
 
 interface Props {
+  home?: boolean;
   title?: string;
   description?: string;
   image?: string;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const {
+  home = false,
   title = "Bhaavin Jogeshwar — Robotics Researcher",
   description = "Ph.D. student in Intelligent Systems and Robotics at the University of West Florida, working across multi-robot autonomy, perception, planning, and field deployment.",
   image = "/images/social-card.svg",
@@ -68,7 +70,7 @@ const personSchema = {
       }
     </style>
     <meta name="viewport" content="width=device-width" />
-    {Astro.url.pathname === withBase("/") && (
+    {home && (
       <script is:inline>
         const navigation = performance.getEntriesByType("navigation")[0];
         if (navigation?.type === "reload") {
@@ -120,13 +122,13 @@ const personSchema = {
     <title>{title}</title>
   </head>
   <body>
-    {Astro.url.pathname === withBase("/") && (
+    {home && (
       <div class="intro-counter" aria-hidden="true" data-intro-counter>
         <span>Loading </span><span data-count>00</span>%
       </div>
     )}
-    {Astro.url.pathname === withBase("/") && <SplashMaterial />}
-    <Header />
+    {home && <SplashMaterial />}
+    <Header home={home} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>

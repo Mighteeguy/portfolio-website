@@ -1,6 +1,11 @@
 ---
 import { withBase } from "../utils/paths";
 
+interface Props {
+  home?: boolean;
+}
+
+const { home: isHome = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const navItems = [
   { label: "Work", href: "/work/" },
@@ -13,7 +18,6 @@ const isActive = (href: string) =>
   href === "/"
     ? currentPath === withBase("/")
     : currentPath.startsWith(withBase(href));
-const isHome = isActive("/");
 // Optical positions in thousandths of an em for Montserrat Black.
 // Keep both endpoints fixed so the reveal and header retain their width.
 const wordmark = [
