@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x2="1" y2="1">
+      <stop stop-color="#f5efdc"/>
+      <stop offset=".47" stop-color="#e8e4d3"/>
+      <stop offset="1" stop-color="#bdc9b7"/>
+    </linearGradient>
+    <linearGradient id="foldA" gradientUnits="userSpaceOnUse" x1="760" y1="65" x2="1040" y2="560">
+      <stop stop-color="#e8e4d3" stop-opacity="0"/>
+      <stop offset=".19" stop-color="#c1c8b4"/>
+      <stop offset=".36" stop-color="#f8f1dc"/>
+      <stop offset=".51" stop-color="#e9e5d1"/>
+      <stop offset=".69" stop-color="#b4c1ae"/>
+      <stop offset=".85" stop-color="#dfe2cb"/>
+      <stop offset="1" stop-color="#e8e4d3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="foldB" gradientUnits="userSpaceOnUse" x1="385" y1="475" x2="580" y2="900">
+      <stop stop-color="#e8e4d3" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#c2c9b5"/>
+      <stop offset=".36" stop-color="#f7efda"/>
+      <stop offset=".53" stop-color="#e8e4d3"/>
+      <stop offset=".72" stop-color="#bdc7b2"/>
+      <stop offset=".9" stop-color="#e8e4d3"/>
+      <stop offset="1" stop-color="#e8e4d3" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".18" cy=".12" r=".8">
+      <stop stop-color="#fff8e4" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff8e4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+      <path d="M0 0H4" stroke="#344d3f" stroke-opacity=".07" stroke-width=".65"/>
+      <path d="M0 2H4" stroke="#fff9e7" stroke-opacity=".22" stroke-width=".7"/>
+    </pattern>
+  </defs>
+  <path fill="url(#base)" d="M0 0H1440V900H0z"/>
+  <path fill="url(#foldA)" d="M390 0C670 58 695 295 930 366S1290 395 1440 235V0Z"/>
+  <path fill="url(#foldA)" d="M470 0C710 134 752 354 1030 415S1320 440 1440 365V0Z" opacity=".55"/>
+  <path fill="url(#foldB)" d="M0 367C205 404 305 581 510 622S1030 576 1440 454V900H0Z"/>
+  <path fill="url(#foldB)" d="M0 575C210 550 311 739 540 758S1050 658 1440 596V900H0Z" opacity=".6"/>
+  <path fill="url(#light)" d="M0 0H1440V900H0z"/>
+  <path fill="url(#weave)" d="M0 0H1440V900H0z"/>
+</svg>

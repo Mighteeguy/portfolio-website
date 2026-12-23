@@ -1,0 +1,383 @@
+---
+import Icon from "./Icon.astro";
+import { withBase } from "../utils/paths";
+import "../styles/home-hero.css";
+
+const navItems = [
+  { label: "Projects", href: "#selected-work", preview: "work" },
+  { label: "Background", href: "#background", preview: "publications" },
+  { label: "Beyond", href: "#beyond", preview: "about" },
+  { label: "Connect", href: "#connect", preview: "contact" },
+];
+
+---
+
+<section class="home-hero" aria-labelledby="hero-name">
+        <button
+          class="nav-trigger"
+          popovertarget="home-links"
+          aria-label="Navigation menu"
+        >
+          <svg
+            width="30"
+            height="24"
+            viewBox="0 0 30 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M1 5h28M1 12h28M1 19h28" />
+          </svg>
+        </button>
+  <nav class="home-menu" id="home-links" popover="auto" aria-label="Primary navigation">
+    <div class="home-menu-header">
+      <span>Menu</span>
+      <button class="home-menu-close" popovertarget="home-links" popovertargetaction="hide" aria-label="Close navigation" autofocus>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="m5 5 14 14M19 5 5 19" />
+        </svg>
+      </button>
+    </div>
+    <ul class="home-menu-links">
+      {navItems.map((item, index) => (
+        <li>
+        <a href={withBase(item.href)} style={`--item-index: ${index}`}>
+          <img class="menu-preview" src={withBase(`/images/menu-${item.preview}.svg`)} alt="" width="160" height="100" />
+          <span class="menu-label"><span class="menu-title">{item.label}</span></span>
+        </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="hero-portrait">
+    <svg class="portrait-mask" width="0" height="0" aria-hidden="true">
+      <defs>
+        <clipPath id="portrait-person" clipPathUnits="objectBoundingBox" transform="scale(.001 .0008)">
+          <path d="M410 318 Q399 285 411 262 Q427 235 463 238 Q501 235 516 266 L521 310 Q530 320 517 338 L507 359 L515 379 Q549 391 577 408 Q607 428 617 468 L648 527 Q668 555 655 594 L622 627 L608 654 L605 744 L583 773 L594 852 L621 982 L646 1088 Q667 1101 673 1138 Q681 1169 658 1185 Q637 1197 612 1183 L586 1152 L557 1050 L525 943 L496 839 L472 926 L452 1023 L437 1106 Q458 1116 450 1141 Q436 1173 401 1164 Q379 1159 386 1135 L396 1093 L395 1004 L382 899 L375 793 L362 732 L347 694 Q324 687 317 668 L308 644 Q283 633 274 604 Q263 570 277 539 Q293 500 331 488 L353 477 L369 430 Q381 402 420 384 L431 368 Q414 352 411 333 Q401 329 410 318 Z" />
+      </clipPath>
+      </defs>
+    </svg>
+    <img
+      src={withBase("/images/bhaavin-iros.webp")}
+      alt="Bhaavin Jogeshwar at IROS 2026 in Pittsburgh"
+      width="1000"
+      height="1250"
+      fetchpriority="high"
+      decoding="async"
+      draggable="false"
+    />
+    <img
+      class="portrait-foreground"
+      src={withBase("/images/bhaavin-iros.webp")}
+      alt=""
+      aria-hidden="true"
+      width="1000"
+      height="1250"
+      decoding="async"
+      draggable="false"
+    />
+  </div>
+  <div class="hero-intro">
+    <h1 id="hero-name">Robotics<br />researcher<span>.</span></h1>
+    <p>
+      I’m a PhD student in Intelligent Systems &amp; Robotics at the University
+      of West Florida. I study how teams of rovers navigate farm fields
+      together, even when one drops out.
+    </p>
+    <div class="hero-links-row">
+      <a class="hero-work" href="#selected-work"
+        >View my work <Icon name="arrow" /></a
+      >
+      <a href={withBase("/about/")}>About me <Icon name="external" /></a>
+    </div>
+  </div>
+  <div class="rover-track">
+    <img class="field-rover" src={withBase("/images/field-rover.webp")} alt="" />
+  </div>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>(".home-hero")!;
+  const menu = hero.querySelector<HTMLElement>(".home-menu")!;
+  const initial = hero.querySelector<HTMLImageElement>(".field-rover")!;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  function alignMenu() {
+    const rect = hero.getBoundingClientRect();
+    const top = Math.max(12, rect.top);
+    const bottom = Math.min(innerHeight - 12, rect.bottom);
+    menu.style.setProperty("--menu-top", top + "px");
+    menu.style.setProperty("--menu-height", Math.max(0, bottom - top) + "px");
+  }
+  menu.addEventListener("beforetoggle", alignMenu);
+  menu.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) menu.hidePopover();
+  });
+  window.addEventListener("resize", alignMenu);
+  const layer = document.createElement("div");
+  layer.className = "rover-layer";
+  layer.setAttribute("aria-hidden", "true");
+  layer.hidden = !motion.matches;
+  hero.append(layer);
+  layer.append(initial);
+
+  type Rover = {
+    element: HTMLImageElement;
+    x: number;
+    y: number;
+    heading: number;
+    speed: number;
+    angularSpeed: number;
+    turning: boolean;
+  };
+  const rovers: Rover[] = [];
+  const maxRovers = 5;
+  const acceleration = 250;
+  const braking = 380;
+  const maxSpeed = 345;
+  const maxAngularSpeed = 3.4;
+  const angularAcceleration = 8;
+  const stopDistance = 8;
+  const clamp = (value: number, low: number, high: number) =>
+    Math.max(low, Math.min(high, value));
+  let pointer = { x: hero.clientWidth / 2, y: hero.clientHeight / 2 };
+  let following = false;
+  let frame = 0;
+  let previous = 0;
+  let clicks = 0;
+  let boost = false;
+  let pressTimer: number | undefined;
+  let boostedPress = false;
+  let activePointer: number | undefined;
+  let radius = Math.max(32, Math.min(innerWidth * 0.03, 48)) * 0.72 + 2;
+  const bounds = () => ({ width: hero.clientWidth, height: hero.clientHeight });
+  function localPoint(event: MouseEvent) {
+    const rect = hero.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  function paint(rover: Rover) {
+    rover.element.style.transform =
+      "translate(" + rover.x + "px," + rover.y + "px) rotate(" + rover.heading + "rad)";
+  }
+  function addRover(element: HTMLImageElement, x: number, y: number, heading: number) {
+    const rover = { element, x, y, heading, speed: 0, angularSpeed: 0, turning: false };
+    rovers.push(rover);
+    paint(rover);
+  }
+  addRover(initial,
+    clamp(hero.clientWidth * 0.49, radius, hero.clientWidth - radius),
+    clamp(hero.clientHeight * 0.79, radius, hero.clientHeight - radius), 0);
+
+  function clearance(x: number, y: number, self?: Rover) {
+    let nearest = Infinity;
+    for (const other of rovers) {
+      if (other !== self) nearest = Math.min(nearest, Math.hypot(x - other.x, y - other.y));
+    }
+    return nearest;
+  }
+  function spawnRover() {
+    if (rovers.length >= maxRovers) return;
+    const { width, height } = bounds();
+    const margin = radius;
+    if (width < margin * 2 || height < margin * 2) return;
+    let position: { x: number; y: number } | undefined;
+    let best = margin * 2 + 6;
+    for (let i = 0; i < 100; i++) {
+      const x = margin + Math.random() * (width - margin * 2);
+      const y = margin + Math.random() * (height - margin * 2);
+      const space = Math.min(clearance(x, y), Math.hypot(x - pointer.x, y - pointer.y));
+      if (space > best) {
+        best = space;
+        position = { x, y };
+      }
+    }
+    if (!position) return;
+    const element = initial.cloneNode(false) as HTMLImageElement;
+    element.alt = "";
+    layer.append(element);
+    addRover(element, position.x, position.y, Math.random() * Math.PI * 2);
+  }
+  function removeRover(index: number) {
+    const [rover] = rovers.splice(index, 1);
+    rover?.element.remove();
+  }
+  function clearRovers() {
+    while (rovers.length) removeRover(rovers.length - 1);
+    stop();
+  }
+
+  function updateRover(rover: Rover, dt: number, index: number) {
+    const { width, height } = bounds();
+    const r = radius;
+    const angle = ((index - 1) * Math.PI) / 2 + Math.PI / 4;
+    const offset = index === 0 ? 0 : r * 2.7;
+    const formationRadius = rovers.length > 1 ? r * 2.7 : 0;
+    const marginX = Math.min(r + formationRadius, width / 2);
+    const marginY = Math.min(r + formationRadius, height / 2);
+    const tx = clamp(pointer.x, marginX, width - marginX) + Math.cos(angle) * offset;
+    const ty = clamp(pointer.y, marginY, height - marginY) + Math.sin(angle) * offset;
+    const distance = Math.hypot(tx - rover.x, ty - rover.y);
+    let bearing = Math.atan2(tx - rover.x, -(ty - rover.y));
+    const look = r * 3.5;
+    const fx = Math.sin(rover.heading);
+    const fy = -Math.cos(rover.heading);
+    let blocked = false;
+    for (const other of rovers) {
+      if (other === rover) continue;
+      const dx = other.x - rover.x;
+      const dy = other.y - rover.y;
+      const ahead = dx * fx + dy * fy;
+      const side = dx * -fy + dy * fx;
+      if (ahead > 0 && ahead < look && Math.abs(side) < r * 2.4) {
+        const direction = side === 0 ? (index % 2 ? 1 : -1) : -Math.sign(side);
+        bearing = rover.heading + direction * 1.15;
+        blocked = ahead < r * 2.6 && Math.abs(side) < r * 2;
+        break;
+      }
+    }
+    const error = Math.atan2(Math.sin(bearing - rover.heading), Math.cos(bearing - rover.heading));
+    if (distance > stopDistance && Math.abs(error) > 0.75) rover.turning = true;
+    if (Math.abs(error) < 0.09) rover.turning = false;
+    const remaining = Math.max(0, distance - stopDistance);
+    const desiredSpeed = rover.turning || blocked ? 0 : Math.min(
+      boost ? maxSpeed * 2.2 : maxSpeed,
+      Math.sqrt(2 * braking * remaining), remaining * (boost ? 9 : 5),
+    );
+    rover.speed += clamp(desiredSpeed - rover.speed, -braking * dt, (boost ? 600 : acceleration) * dt);
+    const desiredAngular = distance <= stopDistance && !blocked ? 0
+      : rover.turning || blocked
+        ? (rover.speed < 1 ? clamp(error * 4, -maxAngularSpeed, maxAngularSpeed) : 0)
+        : clamp(error * 2, -Math.min(1.4, rover.speed / 12), Math.min(1.4, rover.speed / 12));
+    rover.angularSpeed += clamp(
+      desiredAngular - rover.angularSpeed,
+      -angularAcceleration * dt, angularAcceleration * dt,
+    );
+    const yaw = rover.angularSpeed * dt;
+    const nx = rover.x + Math.sin(rover.heading + yaw / 2) * rover.speed * dt;
+    const ny = rover.y - Math.cos(rover.heading + yaw / 2) * rover.speed * dt;
+    if (nx >= r && nx <= width - r && ny >= r && ny <= height - r &&
+        clearance(nx, ny, rover) >= r * 2) {
+      rover.x = nx;
+      rover.y = ny;
+    } else {
+      rover.speed = 0;
+      rover.turning = true;
+    }
+    rover.heading += yaw;
+    paint(rover);
+    return distance > stopDistance + 1 || rover.speed > 0.5 || Math.abs(rover.angularSpeed) > 0.03;
+  }
+  function tick(now: number) {
+    if (!following || !motion.matches || menu.matches(":popover-open") || !rovers.length) {
+      stop();
+      return;
+    }
+    const dt = previous ? Math.min((now - previous) / 1000, 0.04) : 0;
+    previous = now;
+    let moving = false;
+    rovers.forEach((rover, index) => {
+      if (updateRover(rover, dt, index)) moving = true;
+    });
+    if (moving) frame = requestAnimationFrame(tick);
+    else { frame = 0; previous = 0; following = false; }
+  }
+  function start() {
+    following = true;
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+  function stop() {
+    releaseBoost();
+    following = false;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previous = 0;
+    for (const rover of rovers) {
+      rover.speed = 0;
+      rover.angularSpeed = 0;
+      rover.turning = false;
+    }
+  }
+  function releaseBoost() {
+    if (pressTimer !== undefined) window.clearTimeout(pressTimer);
+    pressTimer = undefined;
+    boost = false;
+    activePointer = undefined;
+  }
+  hero.addEventListener("pointerdown", (event) => {
+    boostedPress = false;
+    if (!motion.matches || event.button !== 0 || menu.matches(":popover-open") ||
+        !(event.target instanceof Element) ||
+        event.target.closest("a, button, nav, input")) return;
+    const point = localPoint(event);
+    if (clearance(point.x, point.y) < radius) return;
+    releaseBoost();
+    activePointer = event.pointerId;
+    pointer = point;
+    if (event.pointerType !== "mouse" && rovers.length) start();
+    pressTimer = window.setTimeout(() => {
+      boost = true;
+      boostedPress = true;
+      if (rovers.length) start();
+    }, 350);
+  });
+  window.addEventListener("pointerup", releaseBoost);
+  window.addEventListener("pointercancel", releaseBoost);
+  window.addEventListener("blur", releaseBoost);
+  hero.addEventListener("contextmenu", (event) => {
+    if (boost) event.preventDefault();
+  });
+  hero.addEventListener("pointermove", (event) => {
+    if (!motion.matches ||
+        (event.pointerType !== "mouse" && event.pointerId !== activePointer) ||
+        menu.matches(":popover-open")) return;
+    pointer = localPoint(event);
+    start();
+  });
+  hero.addEventListener("click", (event) => {
+    if (!motion.matches || event.detail === 0 || !(event.target instanceof Element)) return;
+    if (boostedPress) {
+      boostedPress = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const point = localPoint(event);
+    const hit = rovers.findIndex((rover) =>
+      Math.hypot(point.x - rover.x, point.y - rover.y) < radius,
+    );
+    if (hit !== -1) {
+      event.preventDefault();
+      event.stopPropagation();
+      removeRover(hit);
+      return;
+    }
+    if (menu.matches(":popover-open") ||
+        event.target.closest("a, button, nav, input, textarea, select, label, p, h1, h2, h3, img, [role='button']")) return;
+    pointer = point;
+    clicks++;
+    if (clicks === 6) {
+      clicks = 0;
+      clearRovers();
+      return;
+    }
+    spawnRover();
+    start();
+  }, true);
+  window.addEventListener("resize", () => {
+    radius = Math.max(32, Math.min(innerWidth * 0.03, 48)) * 0.72 + 2;
+    const { width, height } = bounds();
+    for (const rover of rovers) {
+      rover.x = clamp(rover.x, radius, width - radius);
+      rover.y = clamp(rover.y, radius, height - radius);
+      paint(rover);
+    }
+  });
+  hero.addEventListener("pointerleave", stop);
+  window.addEventListener("pagehide", stop);
+  menu.addEventListener("toggle", () => {
+    if (menu.matches(":popover-open")) stop();
+  });
+  motion.addEventListener("change", () => {
+    if (!motion.matches) { stop(); layer.hidden = true; }
+    else layer.hidden = false;
+  });
+</script>

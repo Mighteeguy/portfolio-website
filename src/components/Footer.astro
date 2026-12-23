@@ -1,0 +1,27 @@
+---
+import { withBase } from "../utils/paths";
+
+const year = new Date().getFullYear();
+const hasNameInHeader = Astro.url.pathname === withBase("/");
+---
+
+<footer class="site-footer">
+  <div class="shell footer-grid">
+    <div>
+      {!hasNameInHeader && <p class="eyebrow">Bhaavin Jogeshwar</p>}
+      <p class="footer-statement">
+        Robots, art, motion, and whatever I’m curious about next.
+      </p>
+    </div>
+    <div class="footer-links" aria-label="Footer links">
+      <a href={withBase("/work/")}>Work</a>
+      <a href={withBase("/publications/")}>Publications</a>
+      <a href={withBase("/personal/")}>Beyond research</a>
+      <a href="mailto:bj83@students.uwf.edu">Email</a>
+    </div>
+    <div class="footer-meta">
+      <p>© {year}{!hasNameInHeader && " Bhaavin Jogeshwar"}</p>
+      <p>Made with care and a suspicious amount of iteration.</p>
+    </div>
+  </div>
+</footer>

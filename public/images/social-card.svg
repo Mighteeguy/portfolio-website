@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Bhaavin Jogeshwar</title>
+  <desc id="desc">Robotics research, multi-agent systems, perception, and field deployment.</desc>
+  <rect width="1200" height="630" fill="#f3f1ea"/>
+  <g stroke="#cbd2cc" stroke-width="1" opacity=".75">
+    <path d="M720 0v630M840 0v630M960 0v630M1080 0v630"/>
+    <path d="M660 90h540M660 210h540M660 330h540M660 450h540M660 570h540"/>
+  </g>
+  <g fill="none" stroke="#0b6967" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M716 487c70-6 52-143 125-157s116 83 170 17 74-186 167-186" stroke-dasharray="12 13"/>
+    <path d="M722 132c66 32 58 105 130 107s82-75 156-46 64 118 164 106" stroke="#486b84" stroke-dasharray="8 12"/>
+  </g>
+  <g fill="#f3f1ea" stroke="#0b6967" stroke-width="3">
+    <circle cx="716" cy="487" r="10"/><circle cx="841" cy="330" r="10"/><circle cx="1011" cy="347" r="10"/><circle cx="1178" cy="161" r="10"/>
+  </g>
+  <g fill="#0b6967" stroke="#f3f1ea" stroke-width="4">
+    <circle cx="722" cy="132" r="12"/><circle cx="852" cy="239" r="12"/><circle cx="1008" cy="193" r="12"/>
+  </g>
+  <text x="84" y="118" fill="#0b6967" font-family="monospace" font-size="20" font-weight="700" letter-spacing="3">INTELLIGENT SYSTEMS &amp; ROBOTICS</text>
+  <text x="80" y="260" fill="#17201e" font-family="Arial, sans-serif" font-size="76" font-weight="700">Bhaavin</text>
+  <text x="80" y="342" fill="#17201e" font-family="Arial, sans-serif" font-size="76" font-weight="700">Jogeshwar</text>
+  <text x="84" y="420" fill="#52605b" font-family="Arial, sans-serif" font-size="28">Multi-robot autonomy · perception · planning</text>
+  <text x="84" y="472" fill="#52605b" font-family="Arial, sans-serif" font-size="28">simulation · field deployment</text>
+  <path d="M84 526h496" stroke="#9eaaa4"/>
+  <text x="84" y="568" fill="#17201e" font-family="monospace" font-size="19">UNIVERSITY OF WEST FLORIDA</text>
+</svg>

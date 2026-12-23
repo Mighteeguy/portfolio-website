@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArtworkGallery from "../components/ArtworkGallery.astro";
+import { artworks } from "../content/artwork/artworks";
+import { interests } from "../data/interests";
+
+const publishedArtworks = artworks.filter(
+  (artwork) => !artwork.isPlaceholder && artwork.status === "published" &&
+    (artwork.thumbnail || artwork.fullImage),
+);
+---
+
+<BaseLayout
+  title="Beyond Research — Bhaavin Jogeshwar"
+  description="A personal space for Bhaavin Jogeshwar's digital artwork, motorsport interests, cycling, squash, design, photography, and outreach."
+>
+  <header class="page-intro">
+    <div class="shell page-intro-grid">
+      <div>
+        <p class="eyebrow">Beyond research</p>
+        <p class="index-label">Art · racing · sport</p>
+      </div>
+      <div>
+        <h1>There is more here than robotics.</h1>
+        <p class="lede">
+          Outside robotics, I enjoy digital art, Formula 1 and sim racing,
+          cycling, squash, design, and photography.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  {publishedArtworks.length > 0 && <section class="section section-dark" id="artwork">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <span class="index-label">01 / Gallery</span>
+          <p class="eyebrow">Digital artwork</p>
+        </div>
+        <div>
+          <h2>Digital artwork.</h2>
+        </div>
+      </div>
+      <ArtworkGallery artworks={publishedArtworks} />
+    </div>
+  </section>}
+
+  <section class="section" id="interests">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <span class="index-label">Interests</span><p class="eyebrow">
+            Off the clock
+          </p>
+        </div>
+        <div>
+          <h2>Motion, competition, and visual practice.</h2>
+        </div>
+      </div>
+      <div class="work-index">
+        {
+          interests.map((interest, index) => (
+            <article class="work-row">
+              <span class="index-label">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3>{interest.title}</h3>
+              </div>
+              <div class="row-description">
+                {interest.description && <p>{interest.description}</p>}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

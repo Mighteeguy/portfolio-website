@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactLinks from "../components/ContactLinks.astro";
+import { socials } from "../data/socials";
+---
+
+<BaseLayout
+  title="Contact — Bhaavin Jogeshwar"
+  description="Contact Bhaavin Jogeshwar for robotics research, technical collaboration, and professional opportunities."
+>
+  <header class="page-intro">
+    <div class="shell page-intro-grid">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <p class="index-label">Research · collaboration · opportunities</p>
+      </div>
+      <div>
+        <h1>Start with a clear question.</h1>
+        <p class="lede">
+          For research collaboration, robotics roles, technical discussion, or
+          speaking opportunities, email is the most direct route. I do not use a
+          form here—your message stays in your email client.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="shell contact-panel">
+      <div>
+        <p class="eyebrow">Direct contact</p>
+        <h2>bj83@students.uwf.edu</h2>
+        <p class="lede">
+          A useful first message includes the context, the specific idea or
+          role, and what you would like to discuss.
+        </p>
+        <p style="margin-top: 2rem;">
+          <a class="button" href="mailto:bj83@students.uwf.edu"
+            >Compose an email →</a
+          >
+        </p>
+      </div>
+      <ContactLinks socials={socials} />
+    </div>
+  </section>
+</BaseLayout>

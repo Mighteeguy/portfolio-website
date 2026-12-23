@@ -1,0 +1,52 @@
+<section class="vanta-section" data-vanta-section>
+  <div class="vanta-canvas" data-vanta-canvas aria-hidden="true"></div>
+  <div class="vanta-content">
+    <slot />
+  </div>
+</section>
+
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (!reducedMotion.matches) {
+    document
+      .querySelectorAll<HTMLElement>("[data-vanta-canvas]")
+      .forEach((element) => {
+        const observer = new IntersectionObserver(
+          async ([entry]) => {
+            if (!entry?.isIntersecting) return;
+            observer.disconnect();
+
+            const [{ default: FOG }, THREE] = await Promise.all([
+              import("vanta/dist/vanta.fog.min"),
+              import("three"),
+            ]);
+
+            const effect = FOG({
+              el: element,
+              THREE,
+              mouseControls: true,
+              touchControls: false,
+              gyroControls: false,
+              minHeight: 200,
+              minWidth: 200,
+              highlightColor: 0xff6473,
+              midtoneColor: 0x7857ff,
+              lowlightColor: 0x18243f,
+              baseColor: 0x090a0d,
+              blurFactor: 0.72,
+              speed: 0.7,
+              zoom: 1.1,
+            });
+
+            window.addEventListener("pagehide", () => effect.destroy(), {
+              once: true,
+            });
+          },
+          { rootMargin: "400px" },
+        );
+
+        observer.observe(element);
+      });
+  }
+</script>

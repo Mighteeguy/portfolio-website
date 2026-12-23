@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5f73"/>
+      <stop offset="0.48" stop-color="#8a67ff"/>
+      <stop offset="1" stop-color="#17233d"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="58"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="#090a0d"/>
+  <circle cx="1290" cy="170" r="290" fill="#cfff3c" opacity=".14" filter="url(#blur)"/>
+  <circle cx="280" cy="120" r="330" fill="#ff5f73" opacity=".24" filter="url(#blur)"/>
+  <path d="M0 520C245 436 358 672 617 579c271-97 350-318 626-241 149 42 231 137 357 115V900H0Z" fill="url(#bg)" opacity=".28"/>
+  <path d="M0 625c237-121 394 89 631 34 289-67 378-257 639-164 117 42 217 84 330 58v347H0Z" fill="#ff7180" opacity=".16"/>
+  <path d="M0 727c215-96 402 50 636 16 248-37 413-157 650-84 113 35 208 61 314 37v204H0Z" fill="#cfff3c" opacity=".1"/>
+</svg>

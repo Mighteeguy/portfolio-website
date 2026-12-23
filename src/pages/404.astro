@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../utils/paths";
+---
+
+<BaseLayout title="Page not found — Bhaavin Jogeshwar" noindex={true}>
+  <section class="page-intro">
+    <div class="narrow">
+      <p class="eyebrow">404 / No waypoint found</p>
+      <h1>This path does not lead to a page.</h1>
+      <p class="lede">
+        The address may have changed, or the link may be incomplete.
+      </p>
+      <p style="margin-top: 2rem;">
+        <a class="button" href={withBase("/")}>Return home →</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

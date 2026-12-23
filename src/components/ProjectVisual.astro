@@ -1,0 +1,323 @@
+---
+interface Props {
+  slug: string;
+  label?: string;
+}
+
+const { slug, label = "Technical figure" } = Astro.props;
+const kind = slug.includes("alzheimer")
+  ? "ml"
+  : slug.includes("chili")
+    ? "vision"
+    : slug.includes("ugv") || slug.includes("object")
+      ? "ugv"
+      : slug.includes("mapping")
+        ? "mapping"
+        : slug.includes("resilient") || slug.includes("coverage")
+          ? "coordination"
+          : "field";
+---
+
+<figure class="project-visual">
+  <span class="visual-label">{label}</span>
+  {
+    kind === "ml" ? (
+      <svg viewBox="0 0 560 420" role="img" aria-labelledby="ml-title ml-desc">
+        <title id="ml-title">Neuroanatomical machine-learning workflow</title>
+        <desc id="ml-desc">
+          MRI scans are segmented into brain regions, grouped by demographics,
+          and passed to a classifier.
+        </desc>
+        <g fill="none" stroke="currentColor" opacity="0.35">
+          <path d="M60 70h440M60 140h440M60 210h440M60 280h440M60 350h440" />
+        </g>
+        <g
+          fill="var(--paper-raised)"
+          stroke="var(--line-strong)"
+          stroke-width="1.5"
+        >
+          <rect x="45" y="150" width="105" height="105" />
+          <rect x="227" y="110" width="105" height="185" />
+          <rect x="410" y="150" width="105" height="105" />
+        </g>
+        <g fill="none" stroke="var(--accent)" stroke-width="2">
+          <path d="M150 202h77M332 202h78" />
+          <path d="m216 195 11 7-11 7M399 195l11 7-11 7" />
+          <path d="M82 178c21-28 51 4 43 30s-37 22-52 4 1-23 9-34Z" />
+          <path d="M251 149h57M251 177h41M251 205h64M251 233h48M251 261h57" />
+        </g>
+        <g fill="var(--accent-strong)">
+          <circle cx="463" cy="202" r="33" opacity="0.14" />
+          <path
+            d="M442 207h12l8-22 10 36 8-14h8"
+            fill="none"
+            stroke="var(--accent-strong)"
+            stroke-width="3"
+          />
+        </g>
+        <g fill="currentColor" font-family="monospace" font-size="10">
+          <>
+            <text x="62" y="278">
+              MRI / ADNI
+            </text>
+            <text x="241" y="318">
+              95 REGIONS
+            </text>
+            <text x="430" y="278">
+              CLASSIFIER
+            </text>
+          </>
+        </g>
+      </svg>
+    ) : kind === "vision" ? (
+      <svg
+        viewBox="0 0 560 420"
+        role="img"
+        aria-labelledby="vision-title vision-desc"
+      >
+        <title id="vision-title">Vision-guided manipulation pipeline</title>
+        <desc id="vision-desc">
+          A camera detects a target, estimates its pose, and guides a
+          manipulator through approach and grasp stages.
+        </desc>
+        <g fill="none" stroke="var(--line-strong)" stroke-width="1.5">
+          <rect x="35" y="70" width="155" height="120" />
+          <rect x="370" y="65" width="155" height="130" />
+          <path d="M190 130h180" />
+          <path d="M238 130v92h84v-92" />
+        </g>
+        <g fill="none" stroke="var(--accent)" stroke-width="2.5">
+          <rect x="72" y="97" width="68" height="62" stroke-dasharray="5 5" />
+          <circle cx="106" cy="128" r="19" />
+          <path d="m219 130 12-8v16Zm142 0-12-8v16Z" fill="var(--accent)" />
+          <path d="M407 156v-37l31-24 32 24v37M438 95v-22M414 167h48" />
+        </g>
+        <g fill="currentColor" font-family="monospace" font-size="10">
+          <>
+            <text x="50" y="218">
+              01 DETECTION
+            </text>
+            <text x="224" y="245">
+              02 TARGETING
+            </text>
+            <text x="386" y="218">
+              03 GRASP
+            </text>
+          </>
+        </g>
+        <path d="M50 328h460" stroke="var(--line)" />
+        <g fill="var(--accent-strong)">
+          <>
+            <circle cx="94" cy="328" r="7" />
+            <circle cx="270" cy="328" r="7" />
+            <circle cx="457" cy="328" r="7" />
+          </>
+        </g>
+        <g fill="currentColor" font-family="monospace" font-size="9">
+          <>
+            <text x="66" y="355">
+              CAMERA
+            </text>
+            <text x="236" y="355">
+              POSE EST.
+            </text>
+            <text x="429" y="355">
+              CONTROL
+            </text>
+          </>
+        </g>
+      </svg>
+    ) : kind === "mapping" ? (
+      <svg
+        viewBox="0 0 560 420"
+        role="img"
+        aria-labelledby="map-title map-desc"
+      >
+        <title id="map-title">Multi-agent 3D mapping concept</title>
+        <desc id="map-desc">
+          Multiple aerial agents contribute observations to a shared volumetric
+          map.
+        </desc>
+        <g fill="none" stroke="var(--line-strong)">
+          <path d="m280 76 176 102-176 102L104 178 280 76Z" />
+          <path d="M104 178v82l176 102 176-102v-82M280 280v82" />
+        </g>
+        <g fill="var(--accent)" opacity="0.22">
+          <>
+            <path d="m146 180 39-23 38 22-39 23Z" />
+            <path d="m232 144 48-28 48 28-48 28Z" />
+          </>
+          <>
+            <path d="m322 201 46-27 46 27-46 27Z" />
+            <path d="m231 245 49-28 49 28-49 29Z" />
+          </>
+        </g>
+        <g
+          fill="var(--accent-strong)"
+          stroke="var(--paper-raised)"
+          stroke-width="3"
+        >
+          <>
+            <circle cx="152" cy="107" r="10" />
+            <circle cx="395" cy="113" r="10" />
+            <circle cx="410" cy="311" r="10" />
+          </>
+        </g>
+        <g
+          fill="none"
+          stroke="var(--blue)"
+          stroke-dasharray="6 6"
+          stroke-width="2"
+        >
+          <path d="M152 107 220 180M395 113l-68 60M410 311l-76-63" />
+        </g>
+      </svg>
+    ) : kind === "ugv" ? (
+      <svg
+        viewBox="0 0 560 420"
+        role="img"
+        aria-labelledby="ugv-title ugv-desc"
+      >
+        <title id="ugv-title">Domestic object-retrieval system sequence</title>
+        <desc id="ugv-desc">
+          A mobile base senses a room, detects a target object, approaches it,
+          and retrieves it with an arm.
+        </desc>
+        <g fill="none" stroke="var(--line-strong)">
+          <rect x="44" y="73" width="472" height="260" />
+          <path d="M44 247h472M196 73v174M370 73v174" />
+        </g>
+        <path
+          d="M84 291c84-80 132-3 212-58s123-27 171-104"
+          fill="none"
+          stroke="var(--accent)"
+          stroke-dasharray="8 7"
+          stroke-width="2.5"
+        />
+        <g
+          fill="var(--accent-strong)"
+          stroke="var(--paper-raised)"
+          stroke-width="3"
+        >
+          <>
+            <circle cx="84" cy="291" r="10" />
+            <circle cx="296" cy="233" r="10" />
+            <circle cx="467" cy="129" r="10" />
+          </>
+        </g>
+        <g fill="currentColor" font-family="monospace" font-size="9">
+          <>
+            <text x="63" y="316">
+              SEARCH
+            </text>
+            <text x="266" y="260">
+              APPROACH
+            </text>
+            <text x="445" y="154">
+              RETRIEVE
+            </text>
+          </>
+        </g>
+      </svg>
+    ) : kind === "coordination" ? (
+      <svg
+        viewBox="0 0 560 420"
+        role="img"
+        aria-labelledby="coord-title coord-desc"
+      >
+        <title id="coord-title">
+          Fault-tolerant decentralized coordination
+        </title>
+        <desc id="coord-desc">
+          Three agents share a coverage task. When two agents fail, the active
+          agent absorbs the remaining work.
+        </desc>
+        <g fill="none" stroke="var(--line-strong)">
+          <rect x="44" y="65" width="205" height="285" />
+          <rect x="311" y="65" width="205" height="285" />
+        </g>
+        <g fill="none" stroke="var(--accent)" stroke-width="2">
+          <path
+            d="M82 101v209M119 101v209M156 101v209M193 101v209"
+            stroke-dasharray="5 5"
+          />
+          <path
+            d="M349 101v209M386 101v209M423 101v209M460 101v209"
+            stroke-dasharray="5 5"
+          />
+        </g>
+        <g fill="var(--accent-strong)">
+          <>
+            <circle cx="82" cy="150" r="9" />
+            <circle cx="156" cy="220" r="9" />
+            <circle cx="230" cy="290" r="9" />
+          </>
+          <>
+            <circle cx="349" cy="150" r="9" />
+            <circle cx="386" cy="220" r="9" opacity=".25" />
+            <circle cx="423" cy="290" r="9" opacity=".25" />
+          </>
+        </g>
+        <path
+          d="M357 150c82 16 107 78 105 159"
+          fill="none"
+          stroke="var(--warm)"
+          stroke-width="2.5"
+        />
+        <g fill="currentColor" font-family="monospace" font-size="9">
+          <>
+            <text x="73" y="382">
+              NOMINAL / 03 ACTIVE
+            </text>
+            <text x="330" y="382">
+              FAULT / 01 ACTIVE
+            </text>
+          </>
+        </g>
+      </svg>
+    ) : (
+      <svg
+        viewBox="0 0 560 420"
+        role="img"
+        aria-labelledby="field-title field-desc"
+      >
+        <title id="field-title">Multi-rover field coverage plan</title>
+        <desc id="field-desc">
+          Three rover paths traverse field rows and share geographic waypoints.
+        </desc>
+        <g fill="none" stroke="var(--line-strong)" opacity=".65">
+          <path d="M75 72v276M140 72v276M205 72v276M270 72v276M335 72v276M400 72v276M465 72v276" />
+        </g>
+        <g fill="none" stroke="var(--accent)" stroke-width="2.5">
+          <path d="M75 315V101q0-25 25-25h40q25 0 25 25v214" />
+          <path d="M205 315V101q0-25 25-25h40q25 0 25 25v214" />
+          <path d="M335 315V101q0-25 25-25h40q25 0 25 25v214" />
+        </g>
+        <g
+          fill="var(--accent-strong)"
+          stroke="var(--paper-raised)"
+          stroke-width="3"
+        >
+          <>
+            <circle cx="165" cy="245" r="10" />
+            <circle cx="295" cy="185" r="10" />
+            <circle cx="425" cy="277" r="10" />
+          </>
+        </g>
+        <g fill="currentColor" font-family="monospace" font-size="9">
+          <>
+            <text x="81" y="376">
+              GPS WAYPOINT NETWORK
+            </text>
+            <text x="379" y="376">
+              03 ROVERS
+            </text>
+          </>
+        </g>
+      </svg>
+    )
+  }
+  <p class="visual-note">
+    Code-native schematic · replace with project media when available
+  </p>
+</figure>

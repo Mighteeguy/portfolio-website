@@ -1,0 +1,198 @@
+---
+import Header from "../components/Header.astro";
+import SplashMaterial from "../components/SplashMaterial.astro";
+import Footer from "../components/Footer.astro";
+import MotionController from "../components/MotionController.astro";
+import "../styles/global.css";
+import { absoluteUrl, withBase } from "../utils/paths";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "article" | "profile";
+  noindex?: boolean;
+}
+
+const {
+  title = "Bhaavin Jogeshwar — Robotics Researcher",
+  description = "Ph.D. student in Intelligent Systems and Robotics at the University of West Florida, working across multi-robot autonomy, perception, planning, and field deployment.",
+  image = "/images/social-card.svg",
+  type = "website",
+  noindex = false,
+} = Astro.props;
+
+const canonical = absoluteUrl(
+  Astro.url.pathname.replace(import.meta.env.BASE_URL, "/"),
+);
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Bhaavin Kishore Jogeshwar",
+  url: absoluteUrl("/"),
+  email: "mailto:bj83@students.uwf.edu",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "University of West Florida",
+  },
+  jobTitle: "Ph.D. student in Intelligent Systems and Robotics",
+  sameAs: ["https://github.com/Mighteeguy"],
+  knowsAbout: [
+    "Multi-robot systems",
+    "Decentralized autonomy",
+    "Precision agriculture robotics",
+    "Robot perception",
+    "Path planning",
+    "Machine learning",
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style is:inline>
+      .splash-material {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: #031211;
+        pointer-events: none;
+      }
+      .splash-material > svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+      }
+    </style>
+    <meta name="viewport" content="width=device-width" />
+    {Astro.url.pathname === withBase("/") && (
+      <script is:inline>
+        const navigation = performance.getEntriesByType("navigation")[0];
+        if (navigation?.type === "reload") {
+          history.scrollRestoration = "manual";
+          if (location.hash) {
+            history.replaceState(history.state, "", location.pathname + location.search);
+          }
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          window.addEventListener("pageshow", () => {
+            if (document.documentElement.classList.contains("intro-playing")) {
+              window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            }
+          }, { once: true });
+        }
+        if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          document.documentElement.classList.add("intro-playing");
+        }
+      </script>
+    )}
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#e8e4d3" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Bhaavin Jogeshwar — Research output"
+      href={withBase("/rss.xml")}
+    />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteUrl(image)} />
+    <meta property="og:site_name" content="Bhaavin Jogeshwar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteUrl(image)} />
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(personSchema)}
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    {Astro.url.pathname === withBase("/") && (
+      <div class="intro-counter" aria-hidden="true" data-intro-counter>
+        <span>Loading </span><span data-count>00</span>%
+      </div>
+    )}
+    {Astro.url.pathname === withBase("/") && <SplashMaterial />}
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <MotionController />
+    <script is:inline>
+      if (document.documentElement.classList.contains("intro-playing")) {
+        const finishIntro = () => {
+          if (!document.documentElement.classList.contains("intro-playing")) return;
+          document.documentElement.classList.remove("intro-playing", "intro-started");
+          window.dispatchEvent(new Event("intro-finished"));
+        };
+        const dock = document.querySelector(".home-hero");
+        dock?.addEventListener("animationend", (event) => {
+          if (event.target === dock && event.animationName === "hero-rise") finishIntro();
+        });
+        const startIntro = () => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (!document.documentElement.classList.contains("intro-playing") ||
+                  document.documentElement.classList.contains("intro-started")) return;
+              document.documentElement.classList.add("intro-started");
+              window.dispatchEvent(new Event("intro-started"));
+              window.setTimeout(finishIntro, 4200);
+            });
+          });
+        };
+        if (document.fonts) {
+          document.fonts.load("900 16px Montserrat").then(startIntro, startIntro);
+          window.setTimeout(() => {
+            if (!document.documentElement.classList.contains("intro-started")) startIntro();
+          }, 1500);
+        } else {
+          startIntro();
+        }
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) finishIntro();
+        });
+      }
+    </script>
+<script is:inline>
+  const counter = document.querySelector("[data-intro-counter]");
+  if (counter && document.documentElement.classList.contains("intro-playing")) {
+    const output = counter.querySelector("[data-count]");
+    const hero = document.querySelector(".home-hero");
+    let rising = false;
+    hero?.addEventListener("animationstart", (event) => {
+      if (event.target === hero && event.animationName === "hero-rise") {
+        rising = true;
+        output.textContent = "100";
+      }
+    });
+    window.addEventListener("intro-started", () => {
+      const delay = getComputedStyle(hero).animationDelay.split(",")[0].trim();
+      const duration = parseFloat(delay) * (delay.endsWith("ms") ? 1 : 1000);
+      const start = performance.now();
+      function tick(now) {
+        if (rising || !document.documentElement.classList.contains("intro-playing")) return;
+        const progress = Math.min(1, (now - start) / Math.max(1, duration));
+        const eased = 1 - Math.pow(1 - progress, 2);
+        output.textContent = String(Math.min(99, Math.floor(eased * 100))).padStart(2, "0");
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }, { once: true });
+  }
+</script>
+  </body>
+</html>

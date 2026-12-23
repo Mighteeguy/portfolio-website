@@ -1,0 +1,242 @@
+---
+import { projects } from "../content/projects/projects";
+import ProjectVisual from "./ProjectVisual.astro";
+import { withBase } from "../utils/paths";
+import "../styles/project-carousel.css";
+
+const selected = projects
+  .filter((project) => project.featured)
+  .sort((a, b) => {
+    const order = (slug: string, fallback?: number) =>
+      slug === "resilient-decentralized-agricultural-coordination" ? 0 :
+      slug === "multi-robot-autonomy-for-precision-agriculture" ? 1 : (fallback ?? 99);
+    return order(a.slug, a.homepageOrder) - order(b.slug, b.homepageOrder);
+  });
+const media: Record<string, { poster: string; video: string; label: string }[]> = {
+  "multi-robot-autonomy-for-precision-agriculture": [
+    { poster: "ros2", video: "ros2", label: "Nominal operation" },
+    { poster: "failure", video: "failure", label: "Rover failure" },
+    { poster: "obstacles", video: "obstacles", label: "Static obstacles" },
+  ],
+  "resilient-decentralized-agricultural-coordination": [
+    { poster: "planner", video: "planner", label: "Local planner" },
+    { poster: "baseline", video: "baseline", label: "Preassigned columns" },
+  ],
+};
+const mediaPath = (name: string, ext: string) => withBase(`/media/agriculture/${name}.${ext}`);
+const displayTitles: Record<string, string> = {
+  "multi-robot-autonomy-for-precision-agriculture": "Multi-rover autonomy in ROS 2",
+  "resilient-decentralized-agricultural-coordination": "Multi-agent coverage planning",
+};
+---
+
+<section class="project-carousel" id="selected-work" aria-labelledby="carousel-title" style={`--steps: ${Math.max(0, selected.length - 1)}`}>
+  <div class="carousel-stage">
+  <div class="carousel-heading">
+    <div>
+      <p class="carousel-kicker">Selected research</p>
+      <h2 id="carousel-title">Projects<span>.</span></h2>
+    </div>
+    <a class="carousel-all" href={withBase("/work/")}>All projects ↗</a>
+  </div>
+  <div class="carousel-window" data-carousel-window>
+    <div class="carousel-track">
+      {selected.map((project, index) => {
+        const assets = media[project.slug] ?? [];
+        return (
+          <article class="carousel-card" data-card={index} aria-label={project.title}>
+            <button class="carousel-card-button" type="button" data-open-project={index}>
+              <div class="carousel-media">
+                {assets[0] ? (
+                  <img src={mediaPath(assets[0].poster, "webp")} alt="" loading="lazy" width="960" height="540" />
+                ) : <ProjectVisual slug={project.slug} label="Project schematic" />}
+              </div>
+              <div class="carousel-card-copy">
+                <span class="carousel-kicker">{String(index + 1).padStart(2, "0")} / Research</span>
+                <h3>{displayTitles[project.slug] ?? project.title}</h3>
+                <p>{project.summary}</p>
+                <span class="carousel-open-label">Explore project ↗</span>
+              </div>
+            </button>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+  <div class="carousel-controls">
+    <span data-carousel-count aria-live="polite" aria-atomic="true">01 / {String(selected.length).padStart(2, "0")}</span>
+    <div>
+      <button type="button" data-prev aria-label="Previous project">←</button>
+      <button type="button" data-next aria-label="Next project">→</button>
+    </div>
+  </div>
+  </div>
+  {selected.map((project, index) => {
+    const assets = media[project.slug] ?? [];
+    return (
+      <dialog class="project-dialog" data-project-dialog={index} aria-labelledby={`project-title-${index}`}>
+        <div class="project-dialog-inner">
+          <div class="project-dialog-top">
+            <span class="carousel-kicker">Project {String(index + 1).padStart(2, "0")}</span>
+            <button type="button" data-close-project aria-label="Close project">×</button>
+          </div>
+          <h2 id={`project-title-${index}`}>{displayTitles[project.slug] ?? project.title}</h2>
+          <div class="project-tabs" role="tablist" aria-label="Project details">
+            {["Overview", "Media", "Results"].map((tab, tabIndex) => (
+              <button type="button" role="tab" id={`tab-${index}-${tabIndex}`}
+                aria-selected={tabIndex === 0} aria-controls={`panel-${index}-${tabIndex}`}
+                tabindex={tabIndex === 0 ? 0 : -1} data-tab={tabIndex}>{tab}</button>
+            ))}
+          </div>
+          <div role="tabpanel" id={`panel-${index}-0`} aria-labelledby={`tab-${index}-0`}>
+            <p>{project.problem}</p>
+            <h3>Approach</h3><p>{project.technicalApproach}</p>
+            <h3>My role</h3><p>{project.role}</p>
+            <p class="project-tech">{project.technologies?.join(" · ")}</p>
+          </div>
+          <div role="tabpanel" id={`panel-${index}-1`} aria-labelledby={`tab-${index}-1`} hidden>
+            {assets.length ? (
+              <div data-media-picker>
+                <figure class="project-video">
+                  <video controls playsinline preload="none" poster={mediaPath(assets[0]!.poster, "webp")}>
+                    <source src={mediaPath(assets[0]!.video, "mp4")} type="video/mp4" />
+                  </video>
+                </figure>
+                <div class="media-choices" aria-label="Simulation scenario">
+                  {assets.map((asset, assetIndex) => (
+                    <button type="button" aria-pressed={assetIndex === 0}
+                      data-video={mediaPath(asset.video, "mp4")}
+                      data-poster={mediaPath(asset.poster, "webp")}>{asset.label}</button>
+                  ))}
+                </div>
+              </div>
+            ) : <ProjectVisual slug={project.slug} label="Project schematic" />}
+          </div>
+          <div role="tabpanel" id={`panel-${index}-2`} aria-labelledby={`tab-${index}-2`} hidden>
+            <dl class="project-results">
+              {project.metrics?.map((metric) => (
+                <div><dt>{metric.label}</dt><dd>{metric.value}</dd><p>{metric.context}</p></div>
+              ))}
+            </dl>
+          </div>
+          <div class="project-resource-links">
+            <a class="carousel-all" href={withBase(`/work/${project.slug}/`)}>Full case study ↗</a>
+            {project.repositoryLinks?.map((link) => (
+              <a class="carousel-all" href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>
+            ))}
+          </div>
+        </div>
+      </dialog>
+    );
+  })}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".project-carousel").forEach((root) => {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-card]"));
+    const dialogs = Array.from(root.querySelectorAll<HTMLDialogElement>("[data-project-dialog]"));
+    const count = root.querySelector<HTMLElement>("[data-carousel-count]")!;
+    const stage = root.querySelector<HTMLElement>(".carousel-stage")!;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let active = 0;
+    let frame = 0;
+    function measure() {
+      const top = root.getBoundingClientRect().top + window.scrollY;
+      const travel = Math.max(0, root.offsetHeight - stage.offsetHeight);
+      return { top, travel };
+    }
+    function render(progress: number) {
+      active = Math.max(0, Math.min(cards.length - 1, Math.round(progress)));
+      cards.forEach((card, index) => {
+        card.style.setProperty("--offset", String(index - progress));
+        card.classList.toggle("is-active", index === active);
+        card.querySelector("button")!.tabIndex = index === active ? 0 : -1;
+        card.setAttribute("aria-hidden", String(index !== active));
+      });
+      count.textContent = String(active + 1).padStart(2, "0") + " / " + String(cards.length).padStart(2, "0");
+      root.querySelector("[data-prev]")?.toggleAttribute("disabled", active === 0);
+      root.querySelector("[data-next]")?.toggleAttribute("disabled", active === cards.length - 1);
+    }
+    function update() {
+      frame = 0;
+      const { top, travel } = measure();
+      const fraction = travel ? Math.max(0, Math.min(1, (window.scrollY - top) / travel)) : 0;
+      render(fraction * (cards.length - 1));
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function goTo(index: number) {
+      const target = Math.max(0, Math.min(cards.length - 1, index));
+      const { top, travel } = measure();
+      window.scrollTo({
+        top: top + (cards.length > 1 ? target / (cards.length - 1) * travel : 0),
+        behavior: reducedMotion.matches ? "instant" : "smooth",
+      });
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    root.querySelector("[data-prev]")?.addEventListener("click", () => goTo(active - 1));
+    root.querySelector("[data-next]")?.addEventListener("click", () => goTo(active + 1));
+    cards.forEach((card, index) => {
+      card.addEventListener("click", () => {
+        if (index !== active) { goTo(index); return; }
+        dialogs[index]?.showModal();
+      });
+    });
+    root.addEventListener("keydown", (event) => {
+      if (dialogs.some((dialog) => dialog.open)) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        goTo(active + (event.key === "ArrowRight" ? 1 : -1));
+      }
+    });
+    const carouselWindow = root.querySelector<HTMLElement>("[data-carousel-window]")!;
+    let touchX = 0;
+    carouselWindow.addEventListener("touchstart", (event) => { touchX = event.changedTouches[0]?.clientX ?? 0; }, { passive: true });
+    carouselWindow.addEventListener("touchend", (event) => {
+      const distance = touchX - (event.changedTouches[0]?.clientX ?? touchX);
+      if (Math.abs(distance) > 45) goTo(active + (distance > 0 ? 1 : -1));
+    }, { passive: true });
+    dialogs.forEach((dialog) => {
+      const tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-tab]"));
+      const picker = dialog.querySelector<HTMLElement>("[data-media-picker]");
+      if (picker) {
+        const video = picker.querySelector("video")!;
+        const source = video.querySelector("source")!;
+        const choices = Array.from(picker.querySelectorAll<HTMLButtonElement>("[data-video]"));
+        choices.forEach((choice) => choice.addEventListener("click", () => {
+          if (choice.getAttribute("aria-pressed") === "true") return;
+          video.pause();
+          video.poster = choice.dataset.poster!;
+          source.src = choice.dataset.video!;
+          video.load();
+          choices.forEach((item) => item.setAttribute("aria-pressed", String(item === choice)));
+        }));
+      }
+      function select(index: number) {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute("aria-selected", String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          const panel = dialog.querySelector<HTMLElement>(`#${tab.getAttribute("aria-controls")}`)!;
+          panel.hidden = i !== index;
+          if (i !== index) panel.querySelectorAll("video").forEach((video) => video.pause());
+        });
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => select(index));
+        tab.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const next = (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+          select(next);
+          tabs[next]?.focus();
+        });
+      });
+      dialog.querySelector("[data-close-project]")?.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+      dialog.addEventListener("close", () => select(0));
+    });
+    update();
+  });
+</script>

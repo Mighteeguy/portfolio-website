@@ -1,0 +1,194 @@
+---
+import type { Video } from "../content/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+  videos: Video[];
+  limit?: number;
+}
+
+const { videos, limit } = Astro.props;
+const visibleVideos =
+  typeof limit === "number" ? videos.slice(0, limit) : videos;
+---
+
+<div
+  class={`video-grid video-count-${Math.min(visibleVideos.length, 3)}`}
+  data-video-grid
+>
+  {
+    visibleVideos.map((video) => (
+      <article class="video-card">
+        <div class="video-poster">
+          {video.poster ? (
+            <img
+              src={video.poster.src}
+              alt={video.poster.alt}
+              width={video.poster.width}
+              height={video.poster.height}
+              loading="lazy"
+            />
+          ) : null}
+          {video.status === "todo" && <span class="todo-flag">Media TODO</span>}
+          {video.url || video.localSrc ? (
+            <button
+              class="video-play"
+              type="button"
+              aria-label={`Play ${video.title}`}
+              data-video-open
+              data-provider={video.provider}
+              data-video-url={video.url ?? video.localSrc}
+              data-video-title={video.title}
+            >
+              <Icon name="play" size={20} />
+            </button>
+          ) : (
+            <span class="video-play" aria-hidden="true">
+              <Icon name="play" size={20} />
+            </span>
+          )}
+        </div>
+        <div class="video-content">
+          <h3>{video.title}</h3>
+          <p>
+            {video.whatToNotice ??
+              video.description ??
+              video.todo?.[1] ??
+              "Add context explaining what the viewer should notice."}
+          </p>
+          <div class="video-meta">
+            <span>{video.projectTitle ?? "Project demonstration"}</span>
+            <span>{video.duration ?? "--:--"}</span>
+          </div>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<dialog
+  class="video-dialog"
+  data-video-dialog
+  aria-labelledby="video-dialog-title"
+>
+  <div class="video-dialog-bar">
+    <h2 id="video-dialog-title" data-video-dialog-title>
+      Project demonstration
+    </h2>
+    <button
+      type="button"
+      class="icon-button"
+      data-video-close
+      aria-label="Close video">&times;</button
+    >
+  </div>
+  <div class="video-dialog-frame" data-video-frame></div>
+</dialog>
+
+<script is:inline>
+  const dialog = document.querySelector("[data-video-dialog]");
+  const frame = dialog?.querySelector("[data-video-frame]");
+  const title = dialog?.querySelector("[data-video-dialog-title]");
+
+  const embedUrl = (provider, value) => {
+    if (provider === "youtube") {
+      const id = value.includes("youtu.be/")
+        ? value.split("youtu.be/")[1]?.split(/[?&]/)[0]
+        : new URL(value).searchParams.get("v");
+      return id
+        ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`
+        : value;
+    }
+    if (provider === "vimeo") {
+      const id = value.split("/").filter(Boolean).pop();
+      return id ? `https://player.vimeo.com/video/${id}?autoplay=1` : value;
+    }
+    return value;
+  };
+
+  document.querySelectorAll("[data-video-open]").forEach((button) => {
+    if (!(button instanceof HTMLButtonElement)) return;
+    button.addEventListener("click", () => {
+      if (!(dialog instanceof HTMLDialogElement) || !frame) return;
+      const url = button.dataset.videoUrl;
+      const provider = button.dataset.provider ?? "local";
+      if (!url) return;
+      if (title)
+        title.textContent =
+          button.dataset.videoTitle ?? "Project demonstration";
+
+      if (provider === "local") {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.autoplay = true;
+        video.src = url;
+        frame.replaceChildren(video);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.src = embedUrl(provider, url);
+        iframe.title = button.dataset.videoTitle ?? "Project demonstration";
+        iframe.allow =
+          "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        frame.replaceChildren(iframe);
+      }
+
+      dialog.showModal();
+    });
+  });
+
+  const closeDialog = () => {
+    if (dialog instanceof HTMLDialogElement) dialog.close();
+    frame?.replaceChildren();
+  };
+
+  dialog
+    ?.querySelector("[data-video-close]")
+    ?.addEventListener("click", closeDialog);
+  dialog?.addEventListener("click", (event) => {
+    if (event.target === dialog) closeDialog();
+  });
+  dialog?.addEventListener("close", () => frame?.replaceChildren());
+</script>
+
+<style>
+  .video-dialog {
+    width: min(94vw, 64rem);
+    max-width: 64rem;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--paper-raised);
+    color: var(--ink);
+  }
+
+  .video-dialog::backdrop {
+    background: rgba(5, 12, 11, 0.78);
+  }
+
+  .video-dialog-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .video-dialog-bar h2 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .video-dialog-frame {
+    aspect-ratio: 16 / 9;
+    background: #060807;
+  }
+
+  .video-dialog-frame :global(iframe),
+  .video-dialog-frame :global(video) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

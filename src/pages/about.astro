@@ -1,0 +1,211 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { education } from "../data/education";
+import { experience } from "../data/experience";
+import { awards } from "../data/awards";
+import { talks } from "../data/talks";
+import { skills } from "../data/skills";
+import { withBase } from "../utils/paths";
+
+const dateLabel = (
+  dates: string | { label?: string; start?: string; end?: string } | undefined,
+) =>
+  typeof dates === "string"
+    ? dates
+    : (dates?.label ?? [dates?.start, dates?.end].filter(Boolean).join("–"));
+---
+
+<BaseLayout
+  title="About — Bhaavin Jogeshwar"
+  description="Background, education, research experience, technical strengths, and outreach by robotics Ph.D. student Bhaavin Jogeshwar."
+  type="profile"
+>
+  <header class="page-intro">
+    <div class="shell page-intro-grid">
+      <div>
+        <p class="eyebrow">About</p>
+        <p class="index-label">Research · systems · communication</p>
+      </div>
+      <div>
+        <h1>I work from the algorithm to the field test.</h1>
+        <p class="lede">
+          I am a Ph.D. student in Intelligent Systems and Robotics at the
+          University of West Florida. My work connects decentralized autonomy,
+          robot perception, simulation, and field deployment—with a current
+          focus on resilient multi-rover systems for precision agriculture.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="shell case-layout">
+      <aside>
+        <p class="eyebrow">Research approach</p>
+      </aside>
+      <div class="two-column-prose">
+        <div>
+          <h2 style="font-size: var(--step-2);">Systems, not isolated demos</h2>
+          <p>
+            My current work includes multi-rover software architecture, GPS
+            localization, fault-tolerant coverage planning, perception, and the
+            practical interfaces required to move from simulation into field
+            operation.
+          </p>
+        </div>
+        <div>
+          <h2 style="font-size: var(--step-2);">Evidence and explanation</h2>
+          <p>
+            I care about measurable system behavior and clear communication.
+            That includes experiments, publications, invited talks, conference
+            presentations, live robotics demonstrations, and STEM outreach.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" id="education">
+    <div class="shell case-layout">
+      <div>
+        <p class="eyebrow">Education</p><span class="index-label"
+          >03 degrees</span
+        >
+      </div>
+      <ol class="timeline">
+        {
+          education.map((item) => (
+            <li>
+              <time>{dateLabel(item.dates)}</time>
+              <div>
+                <h3>
+                  {item.degree}
+                  {item.field ? `, ${item.field}` : ""}
+                </h3>
+                <p>
+                  {item.institution}
+                  {item.location ? ` · ${item.location}` : ""}
+                </p>
+                {item.details?.map((detail) => (
+                  <p>{detail}</p>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="experience">
+    <div class="shell case-layout">
+      <div>
+        <p class="eyebrow">Selected experience</p><span class="index-label"
+          >Research · technical leadership</span
+        >
+      </div>
+      <ol class="timeline">
+        {
+          experience.map((item) => (
+            <li>
+              <time>{dateLabel(item.dates)}</time>
+              <div>
+                <h3>{item.role}</h3>
+                <p>
+                  {item.organization}
+                  {item.location ? ` · ${item.location}` : ""}
+                </p>
+                {item.summary && <p>{item.summary}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-dark" id="strengths">
+    <div class="shell">
+      <div class="section-heading">
+        <div><p class="eyebrow">Technical strengths</p></div>
+        <div>
+          <h2>Tools are useful in context.</h2><p>
+            Grouped around the systems they help build rather than shown as
+            percentage bars.
+          </p>
+        </div>
+      </div>
+      <div class="two-column-prose">
+        {
+          skills.map((group) => (
+            <article>
+              <h3>{group.label}</h3>
+              <ul class="tag-list">
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="recognition">
+    <div class="shell case-layout">
+      <div><p class="eyebrow">Awards & communication</p></div>
+      <div>
+        <div class="two-column-prose">
+          <div>
+            <h2 style="font-size: var(--step-2);">Recognition</h2>
+            <ul class="rule-list">
+              {
+                awards.map((award) => (
+                  <li>
+                    <span>
+                      <strong>{award.title}</strong>
+                      {award.issuer ? ` · ${award.issuer}` : ""}
+                      {award.year ? ` · ${award.year}` : ""}
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h2 style="font-size: var(--step-2);">Talks & outreach</h2>
+            <ul class="rule-list">
+              {
+                talks.map((talk) => (
+                  <li>
+                    <span>
+                      <strong>{talk.title}</strong>
+                      {talk.event ? ` · ${talk.event}` : ""}
+                      {talk.date ? ` · ${talk.date}` : ""}
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <div class="button-row" style="margin-top: 2.5rem;">
+          <a
+            class="button"
+            href={withBase("/downloads/Bhaavin_Jogeshwar_Resume_Apr2026.pdf")}
+            download>Download résumé</a
+          >
+          <a
+            class="button button-secondary"
+            href={withBase("/downloads/Bhaavin_Jogeshwar_CV_Dec2025.pdf")}
+            download>Download CV</a
+          >
+          <a class="button button-secondary" href={withBase("/personal/")}
+            >Beyond research</a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,22 @@
+<figure class="spline-stage" data-reveal>
+  <div class="spline-fallback" aria-hidden="true">
+    <span class="fallback-orb fallback-orb-main"></span>
+    <span class="fallback-orb fallback-orb-small"></span>
+    <span class="fallback-ring fallback-ring-one"></span>
+    <span class="fallback-ring fallback-ring-two"></span>
+  </div>
+  <spline-viewer
+    url="https://prod.spline.design/ZIloIOkaB5v3Q89d/scene.splinecode"
+    loading="lazy"
+    events-target="global"
+    hint="false"></spline-viewer>
+  <figcaption>
+    <span>Interactive 3D study</span>
+    <span>Move your cursor</span>
+  </figcaption>
+</figure>
+
+<script>
+  const loadSplineViewer = () => import("@splinetool/viewer");
+  window.setTimeout(loadSplineViewer, 120);
+</script>

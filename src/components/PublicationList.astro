@@ -1,0 +1,78 @@
+---
+import type { Publication } from "../content/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+  publications: Publication[];
+  limit?: number;
+}
+
+const { publications, limit } = Astro.props;
+const visiblePublications =
+  typeof limit === "number" ? publications.slice(0, limit) : publications;
+---
+
+<div class="publication-list">
+  {
+    visiblePublications.map((publication) => (
+      <article class="publication-item" id={publication.id}>
+        <time
+          class="publication-year"
+          datetime={String(publication.year ?? "")}
+        >
+          {publication.year ?? "TODO"}
+        </time>
+        <div>
+          <p class="kicker">{publication.type ?? "Research output"}</p>
+          <h3>{publication.title}</h3>
+          <p class="publication-authors">{publication.authors.join(", ")}</p>
+          {publication.venue && (
+            <p class="publication-venue">{publication.venue}</p>
+          )}
+        </div>
+        <div class="publication-actions">
+          {publication.paperUrl && (
+            <a href={publication.paperUrl} target="_blank" rel="noreferrer">
+              Paper <Icon name="external" size={13} />
+            </a>
+          )}
+          {publication.doi && (
+            <a
+              href={`https://doi.org/${publication.doi}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              DOI <Icon name="external" size={13} />
+            </a>
+          )}
+          {publication.bibtex && (
+            <button
+              class="copy-button"
+              type="button"
+              data-copy-bibtex={publication.bibtex}
+            >
+              <Icon name="copy" size={13} /> <span>Copy BibTeX</span>
+            </button>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-copy-bibtex]")
+    .forEach((button) => {
+      button.addEventListener("click", async () => {
+        const value = button.dataset.copyBibtex;
+        if (!value) return;
+        await navigator.clipboard.writeText(value);
+        const label = button.querySelector("span");
+        if (label) label.textContent = "Copied";
+        window.setTimeout(() => {
+          if (label) label.textContent = "Copy BibTeX";
+        }, 1800);
+      });
+    });
+</script>

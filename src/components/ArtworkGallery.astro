@@ -1,0 +1,60 @@
+---
+import type { Artwork } from "../content/types";
+
+interface Props {
+  artworks: Artwork[];
+  limit?: number;
+}
+
+const { artworks, limit } = Astro.props;
+const visibleArtworks =
+  typeof limit === "number" ? artworks.slice(0, limit) : artworks;
+---
+
+<div class="artwork-grid">
+  {
+    visibleArtworks.map((artwork, index) => (
+      <article class="artwork-card">
+        {artwork.thumbnail || artwork.fullImage ? (
+          <figure>
+            <img
+              src={(artwork.thumbnail ?? artwork.fullImage)?.src}
+              alt={
+                artwork.altText ??
+                (artwork.thumbnail ?? artwork.fullImage)?.alt ??
+                ""
+              }
+              width={(artwork.thumbnail ?? artwork.fullImage)?.width}
+              height={(artwork.thumbnail ?? artwork.fullImage)?.height}
+              loading="lazy"
+            />
+          </figure>
+        ) : (
+          <div
+            class="art-card-placeholder"
+            style={`--art-ratio: ${index % 3 === 1 ? "3 / 4" : index % 3 === 2 ? "1 / 1" : "4 / 3"}`}
+            role="img"
+            aria-label={`Empty artwork gallery slot ${index + 1}`}
+          >
+            <div class="skeleton-copy">
+              <strong>Gallery slot {String(index + 1).padStart(2, "0")}</strong>
+              <span>TODO: add your image and metadata</span>
+            </div>
+          </div>
+        )}
+        <div class="artwork-card-content">
+          <div>
+            <h3>{artwork.title}</h3>
+            <p>
+              {artwork.medium ?? "TODO: medium"} ·{" "}
+              {artwork.year ?? "TODO: year"}
+            </p>
+          </div>
+          {artwork.status === "todo" && (
+            <span class="todo-flag">Empty slot</span>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</div>

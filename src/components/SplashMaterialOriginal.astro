@@ -1,0 +1,80 @@
+<div class="splash-material" aria-hidden="true">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice"
+    focusable="false"
+  >
+    <defs>
+      <pattern id="matrix-base" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r=".75" fill="#e8e4d3" opacity=".26" />
+      </pattern>
+      <pattern id="matrix-ink" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r="1.8" fill="#aeb5a4" />
+      </pattern>
+      <pattern id="matrix-teal" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="5" cy="5" r="1.8" fill="#00aebb" />
+      </pattern>
+      <radialGradient id="matrix-falloff">
+        <stop offset="0" stop-color="white" stop-opacity=".9" />
+        <stop offset=".28" stop-color="white" stop-opacity=".7" />
+        <stop offset=".55" stop-color="white" stop-opacity=".3" />
+        <stop offset=".8" stop-color="white" stop-opacity=".06" />
+        <stop offset="1" stop-color="white" stop-opacity="0" />
+      </radialGradient>
+      <mask id="matrix-ink-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <g class="matrix-drift ink-drift">
+          <ellipse cx="130" cy="120" rx="480" ry="350" fill="url(#matrix-falloff)" />
+          <ellipse cx="1250" cy="720" rx="540" ry="390" fill="url(#matrix-falloff)" />
+        </g>
+        <g class="matrix-drift upper-drift">
+          <ellipse cx="900" cy="-70" rx="350" ry="280" fill="url(#matrix-falloff)" />
+          <ellipse cx="290" cy="950" rx="400" ry="300" fill="url(#matrix-falloff)" />
+        </g>
+      </mask>
+      <mask id="matrix-teal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+        <g class="matrix-drift teal-drift">
+          <ellipse cx="290" cy="260" rx="310" ry="220" fill="url(#matrix-falloff)" />
+          <ellipse cx="1160" cy="480" rx="340" ry="260" fill="url(#matrix-falloff)" />
+          <ellipse cx="600" cy="900" rx="310" ry="200" fill="url(#matrix-falloff)" />
+        </g>
+      </mask>
+      <radialGradient id="matrix-name-space">
+        <stop offset="0" stop-color="#031211" stop-opacity=".91" />
+        <stop offset=".55" stop-color="#031211" stop-opacity=".62" />
+        <stop offset="1" stop-color="#031211" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <path fill="#031211" d="M0 0H1440V900H0z" />
+    <path fill="url(#matrix-base)" d="M0 0H1440V900H0z" />
+    <path fill="url(#matrix-ink)" mask="url(#matrix-ink-mask)" d="M0 0H1440V900H0z" />
+    <path fill="url(#matrix-teal)" mask="url(#matrix-teal-mask)" d="M0 0H1440V900H0z" />
+    <ellipse cx="720" cy="450" rx="720" ry="120" fill="url(#matrix-name-space)" />
+  </svg>
+</div>
+
+<style>
+  .matrix-drift {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ink-drift { animation: matrix-ink-float 18s ease-in-out infinite alternate; }
+    .upper-drift { animation: matrix-upper-float 22s ease-in-out infinite alternate; }
+    .teal-drift { animation: matrix-teal-float 20s ease-in-out infinite alternate; }
+  }
+
+  @keyframes matrix-ink-float {
+    from { transform: translate(0, 0); }
+    to { transform: translate(8%, 6%); }
+  }
+  @keyframes matrix-upper-float {
+    from { transform: translate(0, 0); }
+    to { transform: translate(-9%, 5%); }
+  }
+  @keyframes matrix-teal-float {
+    from { transform: translate(0, 0); }
+    to { transform: translate(7%, -6%); }
+  }
+</style>

@@ -1,0 +1,348 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectVisual from "../../components/ProjectVisual.astro";
+import VideoShowcase from "../../components/VideoShowcase.astro";
+import PublicationList from "../../components/PublicationList.astro";
+import { projects } from "../../content/projects/projects";
+import { publications } from "../../content/publications/publications";
+import { videos } from "../../content/videos/videos";
+import { absoluteUrl, withBase } from "../../utils/paths";
+
+export const getStaticPaths = (() =>
+  projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }))) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const projectPublications = publications.filter(
+  (publication) =>
+    publication.associatedProject === project.slug ||
+    project.publicationLinks?.some((link) =>
+      publication.title.includes(link.label),
+    ),
+);
+const projectVideos = videos.filter(
+  (video) =>
+    video.status === "published" && (video.url || video.localSrc) &&
+    (video.projectSlug === project.slug || project.videoIds?.includes(video.id)),
+);
+const relatedProjects = (project.relatedProjects ?? [])
+  .map((slug: string) => projects.find((entry) => entry.slug === slug))
+  .filter(Boolean);
+const dateLabel =
+  typeof project.dates === "string"
+    ? project.dates
+    : (project.dates?.label ??
+      [project.dates?.start, project.dates?.end].filter(Boolean).join("–"));
+const projectSchema = {
+  "@context": "https://schema.org",
+  "@type": "Project",
+  name: project.title,
+  description: project.summary,
+  url: absoluteUrl(`/work/${project.slug}/`),
+  creator: { "@type": "Person", name: "Bhaavin Kishore Jogeshwar" },
+  keywords: project.technologies?.join(", "),
+};
+const linkHref = (href: string) =>
+  href.startsWith("/") ? withBase(href) : href;
+---
+
+<BaseLayout
+  title={`${project.title} — Bhaavin Jogeshwar`}
+  description={project.seo?.description ?? project.summary}
+  type="article"
+>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(projectSchema)}
+  />
+  <header class="case-hero">
+    <div class="shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={withBase("/")}>Home</a><span aria-hidden="true">/</span>
+        <a href={withBase("/work/")}>Work</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{project.title}</span>
+      </nav>
+      <div class="case-hero-grid">
+        <div>
+          <p class="eyebrow">{project.status ?? "Research project"}</p>
+          <h1>{project.title}</h1>
+          <p class="case-summary">{project.summary}</p>
+        </div>
+        <dl class="case-facts">
+          {
+            project.role && (
+              <div>
+                <>
+                  <dt>Role</dt>
+                  <dd>{project.role}</dd>
+                </>
+              </div>
+            )
+          }
+          {
+            dateLabel && (
+              <div>
+                <>
+                  <dt>Period</dt>
+                  <dd>{dateLabel}</dd>
+                </>
+              </div>
+            )
+          }
+          {
+            project.institutions?.length && (
+              <div>
+                <>
+                  <dt>Institution</dt>
+                  <dd>{project.institutions.join(", ")}</dd>
+                </>
+              </div>
+            )
+          }
+          {
+            project.technologies?.length && (
+              <div>
+                <>
+                  <dt>Core stack</dt>
+                  <dd>{project.technologies.slice(0, 5).join(", ")}</dd>
+                </>
+              </div>
+            )
+          }
+          <div>
+            <dt>Status</dt><dd>
+              {project.currentStatus ?? project.status ?? "See project notes"}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="shell case-layout">
+      <nav class="case-nav" aria-label="Case study sections">
+        <p class="eyebrow">On this page</p>
+        <ol>
+          <li><a href="#overview"><span>01</span><span>Overview</span></a></li>
+          <li><a href="#system"><span>02</span><span>System</span></a></li>
+          <li>
+            <a href="#implementation"
+              ><span>03</span><span>Implementation</span></a
+            >
+          </li>
+          <li><a href="#results"><span>04</span><span>Results</span></a></li>
+          <li><a href="#evidence"><span>05</span><span>Evidence</span></a></li>
+        </ol>
+      </nav>
+
+      <div class="case-content">
+        <section class="case-section" id="overview">
+          <p class="eyebrow">01 / Overview</p>
+          <h2>The problem and why it matters</h2>
+          <div class="two-column-prose">
+            <div>
+              <h3>Research question</h3>
+              <p>
+                {
+                  project.problem ??
+                    "See the editable project data for the scoped research question."
+                }
+              </p>
+            </div>
+            <div>
+              <h3>Why it matters</h3>
+              <p>
+                {
+                  project.whyItMatters ??
+                    "The case-study structure is ready for a concise statement of practical significance."
+                }
+              </p>
+            </div>
+          </div>
+          {
+            project.role && (
+              <details class="technical-details" style="margin-top: 2rem;" open>
+                <summary>My contribution</summary>
+                <div>{project.role}</div>
+              </details>
+            )
+          }
+        </section>
+
+        <section class="case-section" id="system">
+          <p class="eyebrow">02 / System</p>
+          <h2>Architecture and information flow</h2>
+          <ProjectVisual
+            slug={project.slug}
+            label="System architecture · code-native schematic"
+          />
+          <p style="margin-top: 1.25rem;">
+            {
+              project.architecture ??
+                "TODO: Replace the code-native concept diagram with a verified project architecture figure when available."
+            }
+          </p>
+        </section>
+
+        <section class="case-section" id="implementation">
+          <p class="eyebrow">03 / Implementation</p>
+          <h2>Technical approach and decisions</h2>
+          {project.technicalApproach && <p>{project.technicalApproach}</p>}
+          <div style="margin-top: 2rem;">
+            {
+              project.implementationDecisions?.map(
+                (decision: string, index: number) => (
+                  <details class="technical-details" open={index === 0}>
+                    <summary>
+                      Decision {String(index + 1).padStart(2, "0")}
+                    </summary>
+                    <div>{decision}</div>
+                  </details>
+                ),
+              )
+            }
+          </div>
+          {
+            project.technologies?.length && (
+              <div style="margin-top: 2rem;">
+                <p class="meta-label">Technologies in context</p>
+                <ul class="tag-list">
+                  {project.technologies.map((technology: string) => (
+                    <li>{technology}</li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </section>
+
+        <section class="case-section" id="results">
+          <p class="eyebrow">04 / Results</p>
+          <h2>{project.metrics?.length ? "Measured behavior" : "Project challenges"}</h2>
+          {
+            project.metrics?.length ? (
+              <div class="metrics-grid">
+                {project.metrics.map((metric) => (
+                  <div class="metric-callout">
+                    <strong>{metric.value}</strong>
+                    <span>{metric.label}</span>
+                    {metric.context && <small>{metric.context}</small>}
+                  </div>
+                ))}
+              </div>
+            ) : null
+          }
+          {
+            project.challenges?.length && (
+              <div style="margin-top: 3rem;">
+                <h3>Challenges and failure modes</h3>
+                <ul class="rule-list">
+                  {project.challenges.map((challenge: string) => (
+                    <li>
+                      <span>{challenge}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </section>
+
+        {(projectVideos.length > 0 || projectPublications.length > 0 ||
+          project.repositoryLinks?.some((link) => link.href) ||
+          project.publicationLinks?.some((link) => link.href)) && (
+        <section class="case-section" id="evidence">
+          <p class="eyebrow">05 / Evidence</p>
+          <h2>Video, papers, and repositories</h2>
+          {
+            projectVideos.length ? (
+              <VideoShowcase videos={projectVideos} />
+            ) : null
+          }
+          {
+            projectPublications.length ? (
+              <div style="margin-top: 3rem;">
+                <PublicationList publications={projectPublications} />
+              </div>
+            ) : null
+          }
+          {
+            (project.repositoryLinks?.length ||
+              project.publicationLinks?.length) && (
+              <div class="button-row" style="margin-top: 2rem;">
+                {project.repositoryLinks?.map((link) =>
+                  link.href ? (
+                    <a
+                      class="button button-secondary"
+                      href={linkHref(link.href)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ) : null,
+                )}
+                {project.publicationLinks?.map((link) =>
+                  link.href ? (
+                    <a
+                      class="button button-secondary"
+                      href={linkHref(link.href)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ) : null,
+                )}
+              </div>
+            )
+          }
+        </section>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {
+    relatedProjects.length > 0 && (
+      <section class="section section-muted">
+        <div class="shell">
+          <div class="section-heading">
+            <>
+              <div>
+                <p class="eyebrow">Related work</p>
+              </div>
+              <h2>Continue through the system.</h2>
+            </>
+          </div>
+          <div class="work-index">
+            {relatedProjects.map(
+              (entry, index) =>
+                entry && (
+                  <a class="work-row" href={withBase(`/work/${entry.slug}/`)}>
+                    <span class="index-label">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{entry.title}</h3>
+                    </div>
+                    <div class="row-description">
+                      <p>{entry.summary}</p>
+                    </div>
+                    <span class="row-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                ),
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

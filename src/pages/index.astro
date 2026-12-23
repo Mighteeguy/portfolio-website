@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeHero from "../components/HomeHero.astro";
+import ProjectCarousel from "../components/ProjectCarousel.astro";
+import ContactLinks from "../components/ContactLinks.astro";
+import { socials } from "../data/socials";
+import { education } from "../data/education";
+import { artworks } from "../content/artwork/artworks";
+import { withBase } from "../utils/paths";
+
+const publishedArt = artworks.filter((art) => !art.isPlaceholder && art.status === "published" && (art.thumbnail || art.fullImage)).slice(0, 3);
+---
+
+<BaseLayout title="Bhaavin Jogeshwar — Robotics Researcher"
+  description="Bhaavin Jogeshwar is a robotics researcher working on decentralized multi-robot autonomy, planning and perception.">
+  <HomeHero />
+  <ProjectCarousel />
+
+  <section class="home-summary" id="background" aria-labelledby="background-title">
+    <div class="home-summary-heading">
+      <p class="carousel-kicker">Background</p>
+      <h2 id="background-title">Research &amp; experience<span>.</span></h2>
+    </div>
+    <div class="summary-grid">
+      <article>
+        <h3>Education</h3>
+        <ul>{education.map((item) => <li><strong>{item.degree}</strong><span>{item.institution}</span></li>)}</ul>
+      </article>
+      <article>
+        <h3>Research</h3>
+        <p>Graduate Research Assistant and Research Technical Lead at Sevil Research Group, UWF.</p>
+        <p>Imaging ML Researcher at Worcester Polytechnic Institute.</p>
+      </article>
+      <article>
+        <h3>Recognition</h3>
+        <p>UWF Graduate Student Research Grant and Travel Award, 2025.</p>
+        <p>Invited seminar on distributed planning at NMSU.</p>
+      </article>
+      <article>
+        <h3>Tools</h3>
+        <p>ROS 2, Python, C++, Gazebo, RViz, GPS localization and computer vision.</p>
+      </article>
+    </div>
+    <div class="summary-links">
+      <a href={withBase("/about/")}>Full background ↗</a>
+      <a href={withBase("/publications/")}>Publications ↗</a>
+      <a href={withBase("/downloads/Bhaavin_Jogeshwar_Resume_Apr2026.pdf")} download>Résumé ↓</a>
+    </div>
+  </section>
+
+  <section class="home-beyond" id="beyond" aria-labelledby="beyond-title">
+    <div>
+      <p class="carousel-kicker">Beyond research</p>
+      <h2 id="beyond-title">Art &amp; interests<span>.</span></h2>
+      <p>Digital art, Formula 1, sim racing, cycling, squash and photography.</p>
+      <a href={withBase("/personal/")}>Explore beyond research ↗</a>
+    </div>
+    {publishedArt.length > 0 && <div class="home-art-grid">
+      {publishedArt.map((art) => {
+        const image = art.thumbnail ?? art.fullImage;
+        return image && <img src={withBase(image.src)} alt={image.alt} loading="lazy" />;
+      })}
+    </div>}
+  </section>
+
+  <section class="home-connect" id="connect" aria-labelledby="connect-title">
+    <div>
+      <p class="carousel-kicker">Contact</p>
+      <h2 id="connect-title">Connect<span>.</span></h2>
+    </div>
+    <ContactLinks socials={socials} includeDownloads={false} />
+  </section>
+</BaseLayout>

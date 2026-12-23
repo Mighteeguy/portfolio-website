@@ -1,0 +1,131 @@
+---
+import { withBase } from "../utils/paths";
+
+const currentPath = Astro.url.pathname;
+const navItems = [
+  { label: "Work", href: "/work/" },
+  { label: "Publications", href: "/publications/" },
+  { label: "About", href: "/about/" },
+  { label: "Contact", href: "/contact/" },
+];
+
+const isActive = (href: string) =>
+  href === "/"
+    ? currentPath === withBase("/")
+    : currentPath.startsWith(withBase(href));
+const isHome = isActive("/");
+// Optical positions in thousandths of an em for Montserrat Black.
+// Keep both endpoints fixed so the reveal and header retain their width.
+const wordmark = [
+  ["B", 0], ["H", 16], ["A", 54.5], ["A", 121], ["V", -24], ["I", 5], ["N", 0],
+  ["\u00a0\u00a0", 0],
+  ["J", 18], ["O", 20], ["G", 38], ["E", 51], ["S", 81], ["H", 100],
+  ["W", 89], ["A", -21], ["R", 0],
+] as const;
+---
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class:list={["site-header", { "home-header": isHome }]} data-header>
+  <div class="shell header-inner">
+    <a
+      class="wordmark"
+      href={withBase("/")}
+      aria-label="Bhaavin Jogeshwar, home"
+    >
+      {
+        isHome ? (
+          <span class="rolling-name" aria-hidden="true">
+            {wordmark.map(([letter, offset], index) => (
+              <span class="wordmark-letter" style={`
+                --offset: ${offset / 1000}em;
+                  --roll-delay: ${360 * index / (wordmark.length - 1)}ms;
+                  --roll-duration: ${(3400 + 480 * index / (wordmark.length - 1)) / 2}ms;
+              `}>
+                <span class="letter-pass first-pass">{letter}</span>
+                <span class="letter-pass second-pass">{letter}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <>
+            <span class="wordmark-mark" aria-hidden="true">
+              b/
+            </span>
+            <span class="wordmark-copy">
+              <strong>Bhaavin Jogeshwar</strong>
+              <small>Robots · art · motion · ideas</small>
+            </span>
+          </>
+        )
+      }
+    </a>
+
+    {!isHome && (
+    <nav
+      class="primary-nav"
+      aria-label="Primary navigation"
+      id={isHome ? "home-links" : undefined}
+      popover={isHome ? "auto" : undefined}
+    >
+      {
+        navItems.map((item) => (
+          <a
+            href={withBase(item.href)}
+            aria-current={isActive(item.href) ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    )}
+
+
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".home-header");
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  if (header) {
+    let lastY = Math.max(0, window.scrollY);
+    let leftTop = lastY > 0;
+    let comingBack = false;
+    let returnStarted = false;
+    let frame = 0;
+    let reset: number | undefined;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const height = header.offsetHeight || 1;
+      const startAt = 300;
+      if (returnStarted && y > startAt + 20 && y > lastY) {
+        returnStarted = false;
+        header.classList.remove("returning-name");
+      }
+      if (!returnStarted && y > 0) {
+        leftTop = true;
+        if (y < lastY) comingBack = true;
+        header.classList.toggle("name-waiting", comingBack);
+        header.style.setProperty("--header-fade", String(comingBack ? 1 : Math.max(0, 1 - y / height)));
+      }
+      if (!returnStarted && leftTop && y <= startAt && (comingBack || y < lastY || y === 0)) {
+        leftTop = false;
+        comingBack = false;
+        returnStarted = true;
+        header.classList.remove("name-waiting");
+        header.style.setProperty("--header-fade", "1");
+        if (motion.matches && !document.documentElement.classList.contains("intro-playing")) {
+          header.classList.add("returning-name");
+          window.clearTimeout(reset);
+          reset = window.setTimeout(() => header.classList.remove("returning-name"), 2400);
+        }
+      }
+      lastY = y;
+    };
+    window.addEventListener("scroll", () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  }
+</script>

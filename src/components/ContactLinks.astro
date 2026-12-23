@@ -1,0 +1,68 @@
+---
+import type { SocialLink } from "../content/types";
+import { withBase } from "../utils/paths";
+
+interface Props {
+  socials: SocialLink[];
+  includeDownloads?: boolean;
+}
+
+const { socials, includeDownloads = true } = Astro.props;
+const links = socials.filter((social) => social.visible !== false);
+---
+
+<div class="contact-links">
+  {
+    links.map((social) =>
+      social.href ? (
+        <a
+          class="contact-link"
+          href={social.href}
+          target={social.external ? "_blank" : undefined}
+          rel={social.external ? "noreferrer" : undefined}
+        >
+          <span>{social.label}</span>
+          <strong>{social.handle ?? social.href.replace("mailto:", "")}</strong>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ) : (
+        <div
+          class="contact-link is-todo"
+          aria-label={`${social.label}: link not added yet`}
+        >
+          <span>{social.label}</span>
+          <strong>{social.todo ?? "TODO: Add URL"}</strong>
+          <span aria-hidden="true">—</span>
+        </div>
+      ),
+    )
+  }
+  {
+    includeDownloads && (
+      <>
+        <a
+          class="contact-link"
+          href={withBase("/downloads/Bhaavin_Jogeshwar_Resume_Apr2026.pdf")}
+          download
+        >
+          <>
+            <span>Résumé</span>
+            <strong>Download PDF</strong>
+            <span aria-hidden="true">↓</span>
+          </>
+        </a>
+        <a
+          class="contact-link"
+          href={withBase("/downloads/Bhaavin_Jogeshwar_CV_Dec2025.pdf")}
+          download
+        >
+          <>
+            <span>CV</span>
+            <strong>Download PDF</strong>
+            <span aria-hidden="true">↓</span>
+          </>
+        </a>
+      </>
+    )
+  }
+</div>

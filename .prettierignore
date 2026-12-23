@@ -1,0 +1,7 @@
+.astro/
+dist/
+node_modules/
+.pnpm-store/
+qa/
+tmp/
+package-lock.json

@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PublicationList from "../components/PublicationList.astro";
+import { publications } from "../content/publications/publications";
+
+const orderedPublications = [...publications].sort(
+  (a, b) => (b.year ?? 0) - (a.year ?? 0),
+);
+const scholarlySchema = orderedPublications.map((publication) => ({
+  "@context": "https://schema.org",
+  "@type": publication.type === "thesis" ? "Thesis" : "ScholarlyArticle",
+  headline: publication.title,
+  author: publication.authors.map((name) => ({ "@type": "Person", name })),
+  datePublished: publication.year,
+  isPartOf: publication.venue
+    ? { "@type": "Periodical", name: publication.venue }
+    : undefined,
+  sameAs: publication.paperUrl,
+  identifier: publication.doi
+    ? `https://doi.org/${publication.doi}`
+    : undefined,
+}));
+---
+
+<BaseLayout
+  title="Publications — Bhaavin Jogeshwar"
+  description="Peer-reviewed publications and thesis work by Bhaavin Jogeshwar across multi-agent robotics, path planning, small UGVs, and neuroanatomical machine learning."
+>
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(scholarlySchema)}
+  />
+  <header class="page-intro">
+    <div class="shell page-intro-grid">
+      <div>
+        <p class="eyebrow">Publications</p>
+        <p class="index-label">Journal · conference · thesis</p>
+      </div>
+      <div>
+        <h1>Research output, in full.</h1>
+        <p class="lede">
+          Work spanning neuroanatomical machine learning, multi-agent coverage,
+          small unmanned ground vehicles, 3D mapping, and mobile-robot path
+          planning.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <span class="index-label"
+            >{String(orderedPublications.length).padStart(2, "0")} entries</span
+          >
+        </div>
+        <p>
+          Paper links point to publisher or institutional records. BibTeX can be
+          copied when present in the editable publication data.
+        </p>
+      </div>
+      <PublicationList publications={orderedPublications} />
+    </div>
+  </section>
+</BaseLayout>

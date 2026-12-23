@@ -1,0 +1,68 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projects } from "../../content/projects/projects";
+import { withBase } from "../../utils/paths";
+
+const orderedProjects = [...projects].sort((a, b) => {
+  if (a.featured !== b.featured) return a.featured ? -1 : 1;
+  return (a.homepageOrder ?? 99) - (b.homepageOrder ?? 99);
+});
+---
+
+<BaseLayout
+  title="Selected Work — Bhaavin Jogeshwar"
+  description="Curated robotics, multi-agent systems, robot perception, and machine-learning projects by Bhaavin Jogeshwar."
+>
+  <header class="page-intro">
+    <div class="shell page-intro-grid">
+      <div>
+        <p class="eyebrow">Work</p>
+        <p class="index-label">Curated systems / 2019–present</p>
+      </div>
+      <div>
+        <h1>Built, measured, and tested.</h1>
+        <p class="lede">
+          A curated set of systems—not an automatic repository feed. Each case
+          study separates the research question, implementation choices, and
+          validated results.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="shell">
+      <div class="work-index">
+        {
+          orderedProjects.map((project, index) => (
+            <a class="work-row" href={withBase(`/work/${project.slug}/`)}>
+              <span class="index-label">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <p class="kicker">{project.status ?? "Research project"}</p>
+                <h2>{project.title}</h2>
+                <ul class="tag-list" aria-label="Technologies">
+                  {project.technologies?.slice(0, 4).map((technology) => (
+                    <li>{technology}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="row-description">
+                <p>{project.summary}</p>
+                {project.metrics?.[0] && (
+                  <p class="row-meta" style="margin-top: .7rem;">
+                    {project.metrics[0].value} · {project.metrics[0].label}
+                  </p>
+                )}
+              </div>
+              <span class="row-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
